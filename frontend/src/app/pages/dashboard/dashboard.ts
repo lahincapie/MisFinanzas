@@ -56,11 +56,11 @@ export class Dashboard implements OnInit {
   categoryFilter = signal<string>('');
   incomeFilter = signal<'todos' | 'pendientes' | 'recibidos'>('todos');
 
-  // Cuadre de caja: plata real en mano que la usuaria ingresa (se guarda por mes en el navegador).
+  // Cuadre de caja: monto real en mano ingresado; se guarda por mes en localStorage.
   cashOnHand = signal<number | null>(null);
 
-  // Descuadre = plata real - balance. Negativo: tienes menos de lo que la app cree
-  // (plata movida a CDTs/ahorro o gastos sin registrar). Positivo: tienes mas (ingresos sin registrar).
+  // Descuadre = plata real - balance. Negativo: hay menos de lo calculado
+  // (plata movida a CDTs/ahorro o gastos sin registrar). Positivo: hay más (ingresos sin registrar).
   descuadreReal = computed(() => {
     const cash = this.cashOnHand();
     const d = this.data();

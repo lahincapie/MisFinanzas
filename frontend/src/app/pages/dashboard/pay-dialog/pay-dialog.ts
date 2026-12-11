@@ -33,11 +33,18 @@ export class PayDialog {
   data = inject<PayDialogData>(MAT_DIALOG_DATA);
 
   form = this.fb.group({
-    amount: [this.data.expense.projectedAmount || (null as number | null), [Validators.required, Validators.min(1)]],
+    amount: [this.roundedProjected(), [Validators.required, Validators.min(1)]],
     paymentDate: [this.today(), Validators.required],
     paymentMethodId: [null as number | null, Validators.required],
     notes: ['']
   });
+
+  // El valor esperado puede traer decimales (ej. 312896,6666…);
+  // se precarga redondeado a 2 decimales.
+  private roundedProjected(): number | null {
+    const p = this.data.expense.projectedAmount;
+    return p ? Math.round(p * 100) / 100 : null;
+  }
 
   today(): string {
     const n = new Date();

@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using MisFinanzas.Application.Common;
 using MisFinanzas.Application.Incomes.Dtos;
 using MisFinanzas.Application.Incomes.Interfaces;
 using MisFinanzas.Domain.Expenses;
@@ -103,7 +104,22 @@ namespace MisFinanzas.Application.Incomes.Services
             income.AnchorMonth = dto.AnchorMonth;
             income.UpdatedAt = DateTime.UtcNow;
 
-            // 5. Guardar (EF rastrea el cambio)
+            // 5. Reconciliar ocurrencias ya generadas: con el nuevo calendario, las que
+            //    dejan de aplicar y aún no son reales (Pendiente) se desactivan, para que no
+            //    queden colgadas en un mes equivocado. Las recibidas se conservan como historial.
+            var occurrences = await _monthlyRepository.GetActiveByIncomeAsync(dto.Id);
+            foreach (var occ in occurrences)
+            {
+                if (occ.Status == IncomeStatus.Received) continue;
+
+                var stillApplies = ScheduleCalculator.AppliesToMonth(
+                    income.Periodicity, income.AnchorMonth, income.StartMonth, income.EndMonth, occ.Month);
+
+                if (!stillApplies)
+                    occ.IsActive = false;
+            }
+
+            // 6. Guardar (EF rastrea los cambios del ingreso y de las ocurrencias)
             await _repository.SaveChangesAsync();
         }
 
