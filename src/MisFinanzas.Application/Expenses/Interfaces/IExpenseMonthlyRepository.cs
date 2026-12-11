@@ -46,5 +46,8 @@ namespace MisFinanzas.Application.Expenses.Interfaces
         /// </summary>
         Task<int> DeactivateAllNonRealAsync(int expenseId);
 
+        /// <summary>Devuelve todas las ocurrencias activas de un gasto (de cualquier mes).</summary>
+        Task<List<ExpenseMonthly>> GetActiveByExpenseAsync(int expenseId);
+
     }
 }

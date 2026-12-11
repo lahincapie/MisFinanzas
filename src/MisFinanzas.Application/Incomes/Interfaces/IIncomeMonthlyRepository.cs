@@ -26,5 +26,8 @@ namespace MisFinanzas.Application.Incomes.Interfaces
         /// </summary>
         Task<int> DeactivateAllNonRealAsync(int incomeId);
 
+        /// <summary>Devuelve todas las ocurrencias activas de un ingreso (de cualquier mes).</summary>
+        Task<List<IncomeMonthly>> GetActiveByIncomeAsync(int incomeId);
+
     }
 }

@@ -103,6 +103,13 @@ namespace MisFinanzas.Infrastructure.Repositories
             return rows.Count;
         }
 
+        public async Task<List<ExpenseMonthly>> GetActiveByExpenseAsync(int expenseId)
+        {
+            return await _context.ExpenseMonthlies
+                .Where(m => m.IsActive && m.ExpenseId == expenseId)
+                .ToListAsync();
+        }
+
         public async Task<int> DeactivateAllNonRealAsync(int expenseId)
         {
             // Todas las ocurrencias activas del gasto que NO son reales (no Pagadas),

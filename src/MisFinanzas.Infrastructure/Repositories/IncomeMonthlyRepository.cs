@@ -65,6 +65,13 @@ namespace MisFinanzas.Infrastructure.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<IncomeMonthly>> GetActiveByIncomeAsync(int incomeId)
+        {
+            return await _context.IncomeMonthlies
+                .Where(m => m.IsActive && m.IncomeId == incomeId)
+                .ToListAsync();
+        }
+
         public async Task<int> DeactivateAllNonRealAsync(int incomeId)
         {
             // Todas las ocurrencias activas del ingreso que NO son reales (no Recibidas),

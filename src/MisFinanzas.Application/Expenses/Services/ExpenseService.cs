@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using MisFinanzas.Application.Categories.Interfaces;
+using MisFinanzas.Application.Common;
 using MisFinanzas.Application.Expenses.Dtos;
 using MisFinanzas.Application.Expenses.Interfaces;
 using MisFinanzas.Domain.Expenses;
@@ -134,7 +135,23 @@ namespace MisFinanzas.Application.Expenses.Services
             expense.Contract = dto.Contract;
             expense.UpdatedAt = DateTime.UtcNow;
 
-            // 6. Guardar (EF rastrea 'expense' y detecta los cambios)
+            // 6. Reconciliar ocurrencias ya generadas: con el nuevo calendario, las que
+            //    dejan de aplicar y aún no son reales (Pendiente/Omitido) se desactivan,
+            //    para que no queden colgadas en un mes equivocado (reaparecerán al generar
+            //    el mes correcto). Las pagadas se conservan como historial.
+            var occurrences = await _monthlyRepository.GetActiveByExpenseAsync(dto.Id);
+            foreach (var occ in occurrences)
+            {
+                if (occ.Status == ExpenseStatus.Paid) continue;
+
+                var stillApplies = ScheduleCalculator.AppliesToMonth(
+                    expense.Periodicity, expense.AnchorMonth, expense.StartMonth, expense.EndMonth, occ.Month);
+
+                if (!stillApplies)
+                    occ.IsActive = false;
+            }
+
+            // 7. Guardar (EF rastrea los cambios del gasto y de las ocurrencias)
             await _repository.SaveChangesAsync();
         }
 

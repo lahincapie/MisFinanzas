@@ -30,10 +30,17 @@ export class ReceiveDialog {
   data = inject<ReceiveDialogData>(MAT_DIALOG_DATA);
 
   form = this.fb.group({
-    amount: [this.data.income.projectedAmount || (null as number | null), [Validators.required, Validators.min(1)]],
+    amount: [this.roundedProjected(), [Validators.required, Validators.min(1)]],
     receiptDate: [this.today(), Validators.required],
     notes: ['']
   });
+
+  // El valor esperado puede traer decimales (ej. 312896,6666…);
+  // se precarga redondeado a 2 decimales.
+  private roundedProjected(): number | null {
+    const p = this.data.income.projectedAmount;
+    return p ? Math.round(p * 100) / 100 : null;
+  }
 
   today(): string {
     const n = new Date();
